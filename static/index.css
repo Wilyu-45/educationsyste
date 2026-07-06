@@ -1,0 +1,336 @@
+/* 基础样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f7f7f7;
+    color: #333;
+    line-height: 1.6;
+    position: relative;
+    background-image: url('/static/backgroundlogo.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 900px;
+    opacity: 0.9;
+    background-attachment: fixed;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(247, 247, 247, 0.9);
+    z-index: -1;
+}
+
+/* 主容器样式 */
+.container {
+    max-width: 800px;
+    width: 100%;
+    padding: 0;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    background-color: #fff;
+    overflow: hidden;
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+    .container {
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+    }
+    
+    .card {
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+    
+    .card-header {
+        padding: 12px 15px;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+    
+    .mb-4 {
+        margin-bottom: 1rem !important;
+    }
+    
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    
+    .col-lg-10 {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* 标题和头部 */
+.card-header {
+    background: #ffffff !important;
+    border-bottom: none;
+    text-align: center;
+    padding: 15px;
+}
+
+.card-header h2 {
+    font-size: 1.4rem;
+    color: #333;
+    font-weight: bold;
+}
+
+/* 表单元素样式 */
+.form-label {
+    font-weight: 500;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.form-select, .form-control {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    padding: 10px 15px;
+    font-size: 0.9rem;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: #4a90e2;
+    box-shadow: 0 0 0 0.1rem rgba(74, 144, 226, 0.25);
+}
+
+/* 拖放区域 */
+.drag-area {
+    border: 1px dashed #ccc;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+    background-color: #fcfcfc;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.drag-area i {
+    color: #4a90e2;
+    margin-bottom: 10px;
+}
+
+.drag-area:hover, .drag-area.border-primary {
+    border-color: #4a90e2;
+    background-color: rgba(74, 144, 226, 0.05);
+}
+
+/* 按钮样式 */
+.btn-primary {
+    background-color: #4a90e2;
+    border-color: #4a90e2;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: 500;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #6152d0;
+    border-color: #6152d0;
+}
+
+.btn-outline-danger {
+    color: #ff5252;
+    border-color: #ff5252;
+}
+
+.btn-outline-danger:hover {
+    background-color: #ff5252;
+    color: white;
+}
+
+/* 结果容器 */
+.result-container {
+    border-left: 4px solid #4a90e2;
+    background-color: #f9f9f9;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+#resultContent, #recommendFromAnalysisContent {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+/* 标签样式 */
+.badge {
+    font-weight: normal;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+/* 加载指示器 */
+#loadingIndicator {
+    padding: 20px;
+}
+
+#loadingIndicator .spinner-border {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* 标签切换效果 */
+.tab-style {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.tab-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    position: relative;
+    margin-right: 10px;
+}
+
+.tab-item.active {
+    color: #4a90e2;
+    font-weight: 500;
+}
+
+.tab-item.active:after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #4a90e2;
+}
+
+/* 自定义结果卡片样式 */
+.result-card {
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.result-card .card-header {
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.result-card .card-header h5 {
+    margin: 0;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.result-card .card-header h5 i {
+    margin-right: 8px;
+}
+
+.result-card .card-body {
+    padding: 12px;
+}
+
+/* 修改成移动端紫色设计 */
+.bg-primary {
+    background-color: #7162ee !important;
+}
+
+.bg-success {
+    background-color: #7162ee !important;
+}
+
+.btn-primary {
+    background-color: #7162ee;
+    border-color: #7162ee;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #6152d0;
+    border-color: #6152d0;
+}
+
+/* 圆角头像或图标 */
+.circle-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f0f0f0;
+    margin-right: 10px;
+}
+
+/* 校徽图标 */
+.icon-logo {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* 页脚校徽图标 */
+.footer-logo {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    border-radius: 50%;
+    vertical-align: middle;
+    opacity: 0.8;
+}
+
+/* 移动端水印效果 */
+.watermark {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Kimi模式样式 */
+.kimi-mode .drag-area {
+    border-color: #ff6b6b;
+    background-color: rgba(255, 107, 107, 0.05);
+}
+
+.kimi-mode .drag-area i {
+    color: #ff6b6b;
+}
+
+.kimi-mode .drag-area:hover {
+    border-color: #ff5252;
+    background-color: rgba(255, 82, 82, 0.1);
+}
+
+.kimi-badge {
+    background-color: #ff6b6b;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    margin-left: 5px;
+    vertical-align: middle;
+}

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI对话助手</title>
+    <!-- 网站图标 -->
+    <link rel="icon" href="/static/backgroundlogo.png" type="image/png">
+    <!-- 使用CDN资源 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="/static/index.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .chat-container {
+            height: calc(100vh - 240px);
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .user-message {
+            background-color: #dcf8c6;
+            margin-left: auto;
+            border-top-right-radius: 0;
+        }
+        
+        .bot-message {
+            background-color: #ffffff;
+            margin-right: auto;
+            border-top-left-radius: 0;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-text {
+            word-wrap: break-word;
+        }
+        
+        .timestamp {
+            font-size: 0.7em;
+            color: #999;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .input-container {
+            background-color: #f8f9fa;
+            border-top: 1px solid #ddd;
+            padding: 15px;
+            position: sticky;
+            bottom: 0;
+        }
+        
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: #4a90e2;
+        }
+        
+        .tab-content {
+            padding-top: 15px;
+        }
+
+        /* 适配移动设备 */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: calc(100vh - 260px);
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-0">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 p-0">
+                <!-- 导航栏 -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-light rounded mb-2">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">AI教育系统</span>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav ms-auto">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/">
+                                        <i class="fas fa-file-alt me-1"></i>试题批改与推荐
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link active" href="/chat">
+                                        <i class="fas fa-comments me-1"></i>智能对话
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+                
+                <!-- 页面头部 -->
+                <div class="text-center p-3">
+                    <h2 class="my-2">AI智能对话助手</h2>
+                    <p class="text-muted small">基于阿里云百炼大模型的对话系统，支持文本对话和图文对话</p>
+                </div>
+                
+                <!-- 主要内容区 -->
+                <div class="card mb-0">
+                    <div class="card-body p-3">
+                        <!-- 对话模式选择 -->
+                        <ul class="nav nav-pills mb-3" id="chat-tabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="text-chat-tab" data-bs-toggle="pill" data-bs-target="#text-chat" type="button" role="tab">
+                                    <i class="fas fa-comment-alt me-1"></i>文本对话
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="image-chat-tab" data-bs-toggle="pill" data-bs-target="#image-chat" type="button" role="tab">
+                                    <i class="fas fa-image me-1"></i>图文对话
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <!-- 标签内容 -->
+                        <div class="tab-content" id="chat-tab-content">
+                            <!-- 文本对话内容 -->
+                            <div class="tab-pane fade show active" id="text-chat" role="tabpanel">
+                                <!-- 对话历史区域 -->
+                                <div class="chat-container" id="text-chat-container">
+                                    <div class="bot-message message">
+                                        <div class="message-text">您好！我是基于阿里云百炼大模型的智能助手。有什么可以帮助您的？</div>
+                                        <div class="timestamp">现在</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 输入区域 -->
+                                <div class="input-container">
+                                    <div class="input-group">
+                                        <input type="text" id="text-input" class="form-control" placeholder="输入您的问题...">
+                                        <button id="send-text" class="btn btn-primary">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 图文对话内容 -->
+                            <div class="tab-pane fade" id="image-chat" role="tabpanel">
+                                <!-- 对话历史区域 -->
+                                <div class="chat-container" id="image-chat-container">
+                                    <div class="bot-message message">
+                                        <div class="message-text">您好！您可以上传图片并提问，我会尽力回答您关于图片的问题。</div>
+                                        <div class="timestamp">现在</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 图片预览区域 -->
+                                <div id="image-preview-container" class="d-none">
+                                    <img id="image-preview" class="image-preview" src="" alt="预览图">
+                                    <button id="remove-image" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- 输入区域 -->
+                                <div class="input-container">
+                                    <div class="input-group mb-2">
+                                        <input type="text" id="image-text-input" class="form-control" placeholder="关于图片的问题...">
+                                        <button id="upload-image" class="btn btn-outline-secondary">
+                                            <i class="fas fa-image"></i>
+                                        </button>
+                                        <input type="file" id="image-file" accept="image/*" class="d-none">
+                                        <button id="send-image" class="btn btn-primary" disabled>
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast通知 -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto">通知</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-message">
+                消息内容
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 会话ID
+            let textSessionId = null;
+            let imageSessionId = null;
+            
+            // DOM元素
+            const textInput = document.getElementById('text-input');
+            const sendTextBtn = document.getElementById('send-text');
+            const textChatContainer = document.getElementById('text-chat-container');
+            
+            const imageTextInput = document.getElementById('image-text-input');
+            const uploadImageBtn = document.getElementById('upload-image');
+            const imageFileInput = document.getElementById('image-file');
+            const sendImageBtn = document.getElementById('send-image');
+            const imageChatContainer = document.getElementById('image-chat-container');
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const removeImageBtn = document.getElementById('remove-image');
+            
+            // Toast通知
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastInstance = new bootstrap.Toast(toast);
+            
+            // 显示通知
+            function showToast(message, type = 'info') {
+                toastMessage.textContent = message;
+                toast.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info');
+                
+                switch(type) {
+                    case 'success':
+                        toast.classList.add('bg-success', 'text-white');
+                        break;
+                    case 'error':
+                        toast.classList.add('bg-danger', 'text-white');
+                        break;
+                    case 'warning':
+                        toast.classList.add('bg-warning');
+                        break;
+                    default:
+                        toast.classList.add('bg-info', 'text-white');
+                }
+                
+                toastInstance.show();
+            }
+            
+            // 添加消息到聊天容器
+            function addMessage(container, text, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = isUser ? 'user-message message' : 'bot-message message';
+                
+                const messageText = document.createElement('div');
+                messageText.className = 'message-text';
+                messageText.innerHTML = text.replace(/\n/g, '<br>');
+                
+                const timestamp = document.createElement('div');
+                timestamp.className = 'timestamp';
+                timestamp.textContent = new Date().toLocaleTimeString();
+                
+                messageDiv.appendChild(messageText);
+                messageDiv.appendChild(timestamp);
+                container.appendChild(messageDiv);
+                
+                // 滚动到底部
+                container.scrollTop = container.scrollHeight;
+            }
+            
+            // 显示加载状态
+            function addLoadingMessage(container) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'bot-message message';
+                messageDiv.id = 'loading-message';
+                
+                const messageText = document.createElement('div');
+                messageText.className = 'message-text';
+                messageText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在思考...';
+                
+                messageDiv.appendChild(messageText);
+                container.appendChild(messageDiv);
+                
+                // 滚动到底部
+                container.scrollTop = container.scrollHeight;
+                
+                return messageDiv;
+            }
+            
+            // 移除加载状态
+            function removeLoadingMessage() {
+                const loadingMessage = document.getElementById('loading-message');
+                if (loadingMessage) {
+                    loadingMessage.remove();
+                }
+            }
+            
+            // 文本聊天发送消息
+            async function sendTextMessage() {
+                const message = textInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage(textChatContainer, message, true);
+                textInput.value = '';
+                
+                // 显示加载状态
+                const loadingMessage = addLoadingMessage(textChatContainer);
+                
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            message: message,
+                            session_id: textSessionId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // 移除加载状态
+                    removeLoadingMessage();
+                    
+                    if (data.success) {
+                        // 保存会话ID
+                        textSessionId = data.session_id;
+                        
+                        // 添加机器人回复
+                        addMessage(textChatContainer, data.reply);
+                    } else {
+                        addMessage(textChatContainer, `错误: ${data.error || '请求失败'}`);
+                        showToast(`请求失败: ${data.error || '未知错误'}`, 'error');
+                    }
+                } catch (error) {
+                    // 移除加载状态
+                    removeLoadingMessage();
+                    
+                    console.error('发送消息错误:', error);
+                    addMessage(textChatContainer, '发送消息失败，请稍后重试。');
+                    showToast('网络错误，请检查您的连接。', 'error');
+                }
+            }
+            
+            // 图文聊天发送消息
+            async function sendImageMessage() {
+                const message = imageTextInput.value.trim();
+                if (!imageFileInput.files.length) {
+                    showToast('请先上传图片', 'warning');
+                    return;
+                }
+                
+                // 添加用户消息和图片
+                const userImageUrl = URL.createObjectURL(imageFileInput.files[0]);
+                let userMessageContent = `<div>${message || '请分析这张图片'}</div>`;
+                userMessageContent += `<img src="${userImageUrl}" class="img-fluid mt-2 rounded" style="max-height: 200px;">`;
+                
+                addMessage(imageChatContainer, userMessageContent, true);
+                imageTextInput.value = '';
+                
+                // 显示加载状态
+                const loadingMessage = addLoadingMessage(imageChatContainer);
+                
+                try {
+                    // 准备表单数据
+                    const formData = new FormData();
+                    formData.append('image', imageFileInput.files[0]);
+                    formData.append('message', message || '请分析这张图片');
+                    if (imageSessionId) {
+                        formData.append('session_id', imageSessionId);
+                    }
+                    
+                    const response = await fetch('/api/image_chat', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // 移除加载状态
+                    removeLoadingMessage();
+                    
+                    if (data.success) {
+                        // 保存会话ID
+                        imageSessionId = data.session_id;
+                        
+                        // 添加机器人回复
+                        addMessage(imageChatContainer, data.reply);
+                        
+                        // 重置图片上传
+                        resetImageUpload();
+                    } else {
+                        addMessage(imageChatContainer, `错误: ${data.error || '请求失败'}`);
+                        showToast(`请求失败: ${data.error || '未知错误'}`, 'error');
+                    }
+                } catch (error) {
+                    // 移除加载状态
+                    removeLoadingMessage();
+                    
+                    console.error('发送图片消息错误:', error);
+                    addMessage(imageChatContainer, '发送消息失败，请稍后重试。');
+                    showToast('网络错误，请检查您的连接。', 'error');
+                }
+            }
+            
+            // 重置图片上传
+            function resetImageUpload() {
+                imageFileInput.value = '';
+                imagePreviewContainer.classList.add('d-none');
+                sendImageBtn.disabled = true;
+            }
+            
+            // 事件监听 - 文本聊天
+            sendTextBtn.addEventListener('click', sendTextMessage);
+            textInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendTextMessage();
+                }
+            });
+            
+            // 事件监听 - 图片聊天
+            uploadImageBtn.addEventListener('click', function() {
+                imageFileInput.click();
+            });
+            
+            imageFileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    
+                    // 检查文件类型
+                    if (!file.type.startsWith('image/')) {
+                        showToast('请上传图片文件', 'warning');
+                        resetImageUpload();
+                        return;
+                    }
+                    
+                    // 检查文件大小 (限制为5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        showToast('图片大小不能超过5MB', 'warning');
+                        resetImageUpload();
+                        return;
+                    }
+                    
+                    // 显示图片预览
+                    imagePreview.src = URL.createObjectURL(file);
+                    imagePreviewContainer.classList.remove('d-none');
+                    sendImageBtn.disabled = false;
+                }
+            });
+            
+            removeImageBtn.addEventListener('click', resetImageUpload);
+            
+            sendImageBtn.addEventListener('click', sendImageMessage);
+            
+            // 页面加载时获取焦点
+            textInput.focus();
+        });
+    </script>
+</body>
+</html> 

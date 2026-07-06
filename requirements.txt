@@ -1,0 +1,7 @@
+Django
+Pillow
+python-docx
+requests
+PyMuPDF
+openai
+python-dotenv
